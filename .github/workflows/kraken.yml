@@ -43,6 +43,9 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: .
+          # Image simple, sans attestation : Docker accepte de la lancer
+          # en émulation sur un Mac ARM (sinon : "no matching manifest for linux/arm64")
+          provenance: false
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           labels: |
