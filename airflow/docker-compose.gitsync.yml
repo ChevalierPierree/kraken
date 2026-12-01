@@ -1,0 +1,45 @@
+services:
+  # Récupère le dépôt deployments toutes les 30 s dans le volume dags
+  git-sync:
+    image: registry.k8s.io/git-sync/git-sync:v4.5.0
+    environment:
+      GITSYNC_REPO: https://github.com/ChevalierPierree/deployments
+      GITSYNC_REF: main
+      GITSYNC_PERIOD: 30s
+      GITSYNC_ROOT: /git
+      # La dernière version est toujours accessible sous /git/current
+      GITSYNC_LINK: current
+    volumes:
+      - dags:/git
+
+  airflow:
+    # Image construite à partir du Dockerfile de ce dossier
+    build: .
+    # Tout Airflow dans un seul conteneur : pratique en local, pas en production
+    command: standalone
+    # Interface sur http://localhost:8080
+    ports:
+      - "8080:8080"
+    environment:
+      # Pas de DAGs d'exemple
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # En local, pas de mot de passe : tout le monde est administrateur
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      # Le dossier des DAGs est relu toutes les 30 secondes
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"
+      # Les DAGs viennent de git-sync, plus du dossier local dags/
+      AIRFLOW__CORE__DAGS_FOLDER: /git/current
+    volumes:
+      # Lecture seule : on ne modifie jamais un DAG dans Airflow, tout passe par un commit
+      - dags:/git:ro
+      # Socket Docker : Airflow lance les conteneurs des jobs sur le Docker de la machine
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - git-sync
+    # Linux uniquement : donner accès au socket Docker (GID affiché par `stat -c %g /var/run/docker.sock`)
+    # group_add:
+    #   - "984"
+
+# Volume partagé entre git-sync (écriture) et Airflow (lecture)
+volumes:
+  dags:
