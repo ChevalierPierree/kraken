@@ -43,3 +43,7 @@ docker compose -f docker-compose.gitsync.yml down
 ## Project status
 
 Kraken is an early-stage project. The public example and generated-DAG repositories demonstrate the workflow in the maintainer's environment. Feedback and contributions are welcome.
+
+## License
+
+Kraken is licensed under the [MIT License](./LICENSE).
