@@ -42,4 +42,4 @@ docker compose -f docker-compose.gitsync.yml down
 
 ## Project status
 
-Kraken is an early-stage project. The public example and generated-DAG repositories demonstrate the workflow in the maintainer's environment; external adoption and download figures are not yet available. Feedback and contributions are welcome.
+Kraken is an early-stage project. The public example and generated-DAG repositories demonstrate the workflow in the maintainer's environment. Feedback and contributions are welcome.
